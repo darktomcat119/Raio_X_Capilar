@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raio X Capilar</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F7F3EE;
+    --dark: #1C1A17;
+    --sage: #7A8C6E;
+    --sage-light: #EAF0E6;
+    --sage-dark: #4A5C40;
+    --gold: #C4973A;
+    --gold-light: #FAF2E2;
+    --muted: #8A8580;
+    --border: rgba(28,26,23,0.12);
+    --red: #C05A4A;
+    --red-light: #FAEAE7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  h1,h2,h3 { font-family: 'Cormorant Garamond', serif; font-weight: 500; }
+
+  /* ── SCREENS ── */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ── NAV ── */
+  nav {
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: var(--cream);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 600; letter-spacing: -.5px; }
+  .logo span { color: var(--sage); font-style: italic; }
+  .nav-right { display: flex; align-items: center; gap: 20px; }
+  .credits-badge {
+    background: var(--gold-light);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 14px;
+    border-radius: 20px;
+    letter-spacing: .02em;
+  }
+  .btn-link { background: none; border: none; color: var(--muted); font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+  .btn-link:hover { color: var(--dark); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 13px 28px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    border: none;
+    transition: all .2s;
+    letter-spacing: .02em;
+    width: 100%;
+  }
+  .btn-primary { background: var(--dark); color: var(--cream); }
+  .btn-primary:hover { background: #333; }
+  .btn-sage { background: var(--sage); color: #fff; }
+  .btn-sage:hover { background: var(--sage-dark); }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--dark); }
+  .btn-outline:hover { border-color: var(--dark); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* ── AUTH SCREEN ── */
+  #screen-auth {
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+  .auth-box {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 44px 40px;
+    width: 100%;
+    max-width: 420px;
+  }
+  .auth-logo { text-align: center; margin-bottom: 32px; }
+  .auth-logo h1 { font-size: 32px; }
+  .auth-logo p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .auth-tabs { display: flex; margin-bottom: 28px; border-bottom: 1px solid var(--border); }
+  .auth-tab {
+    flex: 1; padding: 10px; text-align: center; font-size: 13px; font-weight: 500;
+    cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent;
+    margin-bottom: -1px; transition: all .2s;
+  }
+  .auth-tab.active { color: var(--dark); border-bottom-color: var(--dark); }
+  .form-group { margin-bottom: 16px; }
+  label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 6px; letter-spacing: .04em; text-transform: uppercase; }
+  input[type=email], input[type=password], input[type=text] {
+    width: 100%; padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    transition: border-color .2s;
+    outline: none;
+  }
+  input:focus { border-color: var(--sage); background: #fff; }
+  .auth-error { background: var(--red-light); color: var(--red); font-size: 12px; padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; display: none; }
+  .auth-divider { text-align: center; font-size: 12px; color: var(--muted); margin: 20px 0; }
+
+  /* ── HOME SCREEN ── */
+  #screen-home { padding: 0; }
+  .home-hero {
+    padding: 64px 40px 48px;
+    max-width: 700px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .home-hero h2 { font-size: 48px; line-height: 1.15; margin-bottom: 16px; }
+  .home-hero h2 em { color: var(--sage); font-style: italic; }
+  .home-hero p { color: var(--muted); font-size: 15px; max-width: 480px; margin: 0 auto 36px; }
+  .credits-info {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    max-width: 500px;
+    margin: 0 auto 32px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .credits-num { font-family: 'Cormorant Garamond', serif; font-size: 56px; font-weight: 600; line-height: 1; color: var(--sage); }
+  .credits-label { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+  .credits-sub { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .no-credits {
+    background: var(--gold-light);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 24px 28px;
+    max-width: 500px;
+    margin: 0 auto 32px;
+    text-align: center;
+  }
+  .no-credits h3 { font-size: 20px; margin-bottom: 8px; }
+  .no-credits p { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+  .price-highlight { font-size: 28px; font-weight: 600; color: var(--gold); font-family: 'Cormorant Garamond', serif; }
+  .history-section { padding: 0 40px 60px; max-width: 700px; margin: 0 auto; width: 100%; }
+  .history-title { font-size: 13px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 16px; }
+  .history-item {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .history-type { font-size: 14px; font-weight: 500; }
+  .history-date { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .history-badge { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: var(--sage-light); color: var(--sage-dark); font-weight: 500; }
+
+  /* ── QUIZ SCREEN ── */
+  #screen-quiz { padding: 0; }
+  .quiz-container { max-width: 620px; margin: 0 auto; padding: 48px 24px 80px; width: 100%; }
+  .quiz-progress { margin-bottom: 40px; }
+  .quiz-progress-bar { height: 3px; background: var(--border); border-radius: 2px; margin-bottom: 10px; }
+  .quiz-progress-fill { height: 3px; background: var(--sage); border-radius: 2px; transition: width .4s ease; }
+  .quiz-progress-label { font-size: 12px; color: var(--muted); }
+  .quiz-q { font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 500; line-height: 1.25; margin-bottom: 32px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 32px; }
+  .quiz-opt {
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    background: #fff;
+    transition: all .2s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .quiz-opt:hover { border-color: var(--sage); background: var(--sage-light); }
+  .quiz-opt.selected { border-color: var(--sage); background: var(--sage-light); }
+  .quiz-opt.selected .opt-radio { background: var(--sage); border-color: var(--sage); }
+  .quiz-opt.selected .opt-radio::after { display: block; }
+  .opt-radio {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    position: relative;
+    transition: all .2s;
+  }
+  .opt-radio::after {
+    content: '';
+    display: none;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #fff;
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .quiz-nav { display: flex; gap: 12px; }
+  .btn-back { width: auto; padding: 13px 24px; background: transparent; border: 1px solid var(--border); color: var(--muted); }
+  .btn-back:hover { border-color: var(--dark); color: var(--dark); }
+
+  /* ── RESULT SCREEN ── */
+  #screen-result { padding: 0; }
+  .result-container { max-width: 680px; margin: 0 auto; padding: 48px 24px 80px; width: 100%; }
+  .result-header {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 36px 36px 28px;
+    margin-bottom: 20px;
+  }
+  .result-tag { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--sage); margin-bottom: 12px; }
+  .result-title { font-size: 40px; line-height: 1.15; margin-bottom: 12px; }
+  .result-desc { font-size: 14px; color: var(--muted); line-height: 1.7; margin-bottom: 20px; }
+  .result-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { font-size: 11px; font-weight: 500; padding: 5px 12px; border-radius: 20px; background: var(--sage-light); color: var(--sage-dark); }
+  .result-section {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 14px;
+  }
+  .result-section-title { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 20px; }
+  .protocol-step { display: flex; gap: 16px; margin-bottom: 20px; }
+  .protocol-step:last-child { margin-bottom: 0; }
+  .p-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--sage-light); color: var(--sage-dark);
+    font-size: 12px; font-weight: 500;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .p-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+  .p-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .products-grid { display: flex; flex-direction: column; gap: 10px; }
+  .product-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .product-row:last-child { border-bottom: none; }
+  .product-name { font-size: 13px; font-weight: 500; }
+  .product-uso { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .product-badge { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: var(--sage-light); color: var(--sage-dark); font-weight: 500; }
+  .avoid-box { background: var(--red-light); border-radius: 8px; padding: 16px 18px; font-size: 13px; color: #7A3A2E; line-height: 1.7; }
+
+  /* cronograma */
+  .sched-day { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; overflow: hidden; }
+  .sched-header { display: flex; align-items: center; gap: 14px; padding: 14px 18px; cursor: pointer; background: #fff; }
+  .sched-circle { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+  .sched-info { flex: 1; }
+  .sched-name { font-size: 14px; font-weight: 500; }
+  .sched-sub { font-size: 12px; color: var(--muted); }
+  .sched-chev { font-size: 12px; color: var(--muted); transition: transform .2s; }
+  .sched-chev.open { transform: rotate(180deg); }
+  .sched-body { display: none; padding: 16px 18px; border-top: 1px solid var(--border); background: var(--cream); }
+  .sched-body.open { display: block; }
+  .sched-step { display: flex; gap: 10px; margin-bottom: 12px; font-size: 13px; }
+  .sched-step:last-child { margin-bottom: 0; }
+  .sched-badge { min-width: 22px; height: 22px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; flex-shrink: 0; }
+  .sched-tip { background: #E8F0E4; border-radius: 6px; padding: 10px 14px; margin-top: 12px; font-size: 12px; color: var(--sage-dark); line-height: 1.6; }
+
+  .result-cta { background: var(--dark); border-radius: 12px; padding: 32px; margin-top: 20px; text-align: center; color: var(--cream); }
+  .result-cta h3 { font-size: 24px; margin-bottom: 8px; color: var(--cream); }
+  .result-cta p { font-size: 13px; color: rgba(247,243,238,.6); margin-bottom: 24px; }
+  .btn-cta { background: var(--sage); color: #fff; padding: 14px 32px; border-radius: 4px; border: none; font-size: 14px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background .2s; }
+  .btn-cta:hover { background: var(--sage-dark); }
+
+  /* ── LOADING ── */
+  .loading-overlay {
+    position: fixed; inset: 0;
+    background: rgba(247,243,238,.85);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 999;
+    display: none;
+  }
+  .spinner {
+    width: 32px; height: 32px;
+    border: 2px solid var(--border);
+    border-top-color: var(--sage);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
+    background: var(--dark); color: var(--cream);
+    padding: 12px 24px; border-radius: 6px; font-size: 13px;
+    z-index: 9999; opacity: 0; transition: opacity .3s;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 600px) {
+    .auth-box { padding: 32px 24px; }
+    .home-hero { padding: 40px 20px 32px; }
+    .home-hero h2 { font-size: 34px; }
+    .credits-info { flex-direction: column; text-align: center; gap: 12px; }
+    nav { padding: 14px 20px; }
+    .history-section { padding: 0 20px 40px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loading"><div class="spinner"></div></div>
+<div class="toast" id="toast"></div>
+
+<!-- ══ AUTH ══ -->
+<div class="screen active" id="screen-auth">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <h1>Raio <span>X Capilar</span></h1>
+      <p>Diagnóstico capilar personalizado</p>
+    </div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchTab('login')">Entrar</div>
+      <div class="auth-tab" onclick="switchTab('register')">Criar conta</div>
+    </div>
+    <div id="auth-error" class="auth-error"></div>
+
+    <div id="form-login">
+      <div class="form-group">
+        <label>E-mail</label>
+        <input type="email" id="login-email" placeholder="seu@email.com">
+      </div>
+      <div class="form-group">
+        <label>Senha</label>
+        <input type="password" id="login-pass" placeholder="••••••••">
+      </div>
+      <button class="btn btn-primary" onclick="doLogin()">Entrar</button>
+      <div class="auth-divider">ou</div>
+      <button class="btn btn-outline" onclick="doLoginGoogle()">Entrar com Google</button>
+    </div>
+
+    <div id="form-register" style="display:none">
+      <div class="form-group">
+        <label>Nome</label>
+        <input type="text" id="reg-name" placeholder="Seu nome">
+      </div>
+      <div class="form-group">
+        <label>E-mail</label>
+        <input type="email" id="reg-email" placeholder="seu@email.com">
+      </div>
+      <div class="form-group">
+        <label>Senha</label>
+        <input type="password" id="reg-pass" placeholder="Mínimo 6 caracteres">
+      </div>
+      <button class="btn btn-primary" onclick="doRegister()">Criar conta</button>
+      <div class="auth-divider">ou</div>
+      <button class="btn btn-outline" onclick="doLoginGoogle()">Continuar com Google</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HOME ══ -->
+<div class="screen" id="screen-home">
+  <nav>
+    <div class="logo">Raio <span>X Capilar</span></div>
+    <div class="nav-right">
+      <span class="credits-badge" id="nav-credits">— créditos</span>
+      <button class="btn-link" onclick="doLogout()">Sair</button>
+    </div>
+  </nav>
+
+  <div class="home-hero">
+    <h2>Descubra o protocolo <em>ideal</em> para o seu cabelo</h2>
+    <p>Responda 5 perguntas e receba um diagnóstico completo com protocolo, produtos e cronograma semanal personalizado.</p>
+
+    <div id="credits-block"></div>
+
+    <div id="history-empty" style="font-size:13px; color:var(--muted); margin-bottom: 16px; display:none;">
+      Você ainda não realizou nenhum diagnóstico.
+    </div>
+  </div>
+
+  <div class="history-section">
+    <div class="history-title">Histórico de diagnósticos</div>
+    <div id="history-list"></div>
+  </div>
+</div>
+
+<!-- ══ QUIZ ══ -->
+<div class="screen" id="screen-quiz">
+  <nav>
+    <div class="logo">Raio <span>X Capilar</span></div>
+    <div class="nav-right">
+      <span class="credits-badge" id="quiz-credits-badge">— créditos</span>
+    </div>
+  </nav>
+  <div class="quiz-container">
+    <div class="quiz-progress">
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-bar"></div></div>
+      <div class="quiz-progress-label" id="quiz-label">Pergunta 1 de 5</div>
+    </div>
+    <div class="quiz-q" id="quiz-question"></div>
+    <div class="quiz-options" id="quiz-options"></div>
+    <div class="quiz-nav">
+      <button class="btn btn-back" id="btn-back" onclick="quizBack()">Voltar</button>
+      <button class="btn btn-sage" id="btn-next" onclick="quizNext()" disabled>Próxima</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RESULT ══ -->
+<div class="screen" id="screen-result">
+  <nav>
+    <div class="logo">Raio <span>X Capilar</span></div>
+    <div class="nav-right">
+      <span class="credits-badge" id="result-credits-badge">— créditos</span>
+      <button class="btn-link" onclick="showScreen('home')">Início</button>
+    </div>
+  </nav>
+  <div class="result-container" id="result-content"></div>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-functions-compat.js"></script>
+
+<script>
+// ══════════════════════════════════════════════
+// CONFIGURAÇÃO FIREBASE
+// Substitua pelo seu projeto no Firebase Console
+// ══════════════════════════════════════════════
+const firebaseConfig = {
+  apiKey: "SUA_API_KEY",                          // ← Firebase Console → Project settings → Web app
+  authDomain: "raio-x-capilar.firebaseapp.com",
+  projectId: "raio-x-capilar",
+  storageBucket: "raio-x-capilar.appspot.com",
+  messagingSenderId: "SEU_SENDER_ID",             // ← Firebase Console → Project settings → Web app
+  appId: "SEU_APP_ID"                             // ← Firebase Console → Project settings → Web app
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+// ══════════════════════════════════════════════
+// FUNCTIONS CLIENT — toggle USE_EMULATOR for local dev
+// ══════════════════════════════════════════════
+const USE_EMULATOR = false;
+const functionsClient = firebase.functions();
+if (USE_EMULATOR) {
+  functionsClient.useEmulator('localhost', 5001);
+  db.useEmulator('localhost', 8080);
+  auth.useEmulator('http://localhost:9099');
+}
+
+// ══════════════════════════════════════════════
+// LINK HOTMART — coloque aqui o link do produto
+// ══════════════════════════════════════════════
+const HOTMART_LINK = "https://pay.hotmart.com/SEU_PRODUTO";
+
+// ══════════════════════════════════════════════
+// ESTADO GLOBAL
+// ══════════════════════════════════════════════
+let currentUser = null;
+let userData = null;  // full user doc from Firestore
+let userHistory = [];
+let quizAnswers = {};
+let quizStep = 0;
+
+// ══════════════════════════════════════════════
+// PERGUNTAS DO QUIZ
+// Valores alinhados com o schema do backend
+// ══════════════════════════════════════════════
+const questions = [
+  {
+    q: "Qual é o seu tipo de fio natural?",
+    key: "tipo",
+    opts: [
+      { label: "Liso — sem ondas ou cachos", val: "liso" },
+      { label: "Ondulado — tem ondas leves", val: "ondulado" },
+      { label: "Cacheado — cachos definidos", val: "cacheado" },
+      { label: "Crespo — cachos bem fechados", val: "crespo" },
+      { label: "Não sei — nunca prestei atenção", val: "naosei" },
+    ]
+  },
+  {
+    q: "Como seu cabelo fica logo após lavar, sem usar nenhum produto?",
+    key: "comportamento",
+    opts: [
+      { label: "Fica oleoso rápido, pesado na raiz", val: "oleoso" },
+      { label: "Fica seco, sem brilho e áspero", val: "seco" },
+      { label: "Fica com frizz e abre muito", val: "frizz" },
+      { label: "Fica bonito, leve e com brilho", val: "normal" },
+    ]
+  },
+  {
+    q: "Qual é a sua principal queixa com o cabelo?",
+    key: "queixa",
+    opts: [
+      { label: "Oleosidade excessiva na raiz", val: "oleosidade" },
+      { label: "Ressecamento e pontas duplas", val: "ressecamento" },
+      { label: "Frizz incontrolável", val: "frizz" },
+      { label: "Queda e fios fracos", val: "queda" },
+    ]
+  },
+  {
+    q: "Com que frequência você lava o cabelo?",
+    key: "freq",
+    opts: [
+      { label: "Todo dia ou quase todo dia", val: "diario" },
+      { label: "A cada 2–3 dias", val: "dois" },
+      { label: "2x por semana", val: "duas" },
+      { label: "1x por semana ou menos", val: "semanal" },
+    ]
+  },
+  {
+    q: "Você usa máscara de tratamento regularmente?",
+    key: "rotina",
+    opts: [
+      { label: "Nunca — não tenho rotina", val: "nenhum" },
+      { label: "Às vezes, quando lembro", val: "eventual" },
+      { label: "1x por semana", val: "basica" },
+      { label: "Uso rotina mas não funciona", val: "nao_funciona" },
+    ]
+  }
+];
+
+// ══════════════════════════════════════════════
+// PERFIS CAPILARES
+// ══════════════════════════════════════════════
+const profiles = {
+  liso_oleoso: {
+    name: "Cabelo liso oleoso",
+    tag: "Tipo 1 · Oleosidade e regulação",
+    desc: "Seu couro cabeludo produz sebo em excesso, deixando o cabelo pesado e oleoso poucas horas após a lavagem. A raiz fica grudada enquanto as pontas podem estar ressecadas. O foco é regular a produção sebácea sem ressecar.",
+    chips: ["Oleosidade excessiva", "Raiz pesada", "Pontas ressecadas", "Baixo volume"],
+    protocol: [
+      { n:"1", title:"Pré-lavagem com argila", desc:"Misture argila branca com água e aplique no couro seco por 20 min antes de lavar. Remove sebo acumulado sem agredir o fio." },
+      { n:"2", title:"Shampoo duplo na raiz", desc:"Duas aplicações de shampoo de limpeza profunda apenas na raiz. Massageie 2 min em cada, enxágue completamente entre as aplicações." },
+      { n:"3", title:"Condicionador só nas pontas", desc:"Aplique condicionador leve apenas nos últimos 10 cm. Nunca na raiz. Deixe 3 min e enxágue com água fria." },
+      { n:"4", title:"Finalização levíssima", desc:"Leave-in em spray nas pontas apenas. Evite óleos e cremes pesados em qualquer parte do cabelo." },
+    ],
+    products: [
+      { name:"Shampoo de limpeza profunda", uso:"Raiz — 2x/semana" },
+      { name:"Shampoo low-poo", uso:"Raiz — dias alternados" },
+      { name:"Argila branca ou rosa", uso:"Máscara de couro — semanal" },
+      { name:"Condicionador leve", uso:"Pontas apenas — sempre" },
+    ],
+    avoid: "Evite: óleos pesados (argan, rícino) na raiz, máscaras nutritivas no couro, condicionador 2 em 1 e silicones pesados. Esses ingredientes entopem os folículos e intensificam a oleosidade.",
+    schedule: lisoOleoso_schedule()
+  },
+  liso_seco: {
+    name: "Cabelo liso ressecado",
+    tag: "Tipo 1 · Hidratação e brilho",
+    desc: "Seu fio liso perdeu o brilho natural e apresenta sensação de palha ou arame. Pode ser consequência de químicas, calor excessivo ou porosidade alta. A prioridade é devolver a hidratação e selar a cutícula.",
+    chips: ["Ressecamento", "Sem brilho", "Pontas duplas", "Alta porosidade"],
+    protocol: [
+      { n:"1", title:"Shampoo hidratante ou low-poo", desc:"Evite shampoos com sulfato diariamente. Prefira low-poo para não agravar o ressecamento. Use shampoo com sulfato no máximo 1x/semana." },
+      { n:"2", title:"Máscara de hidratação semanal", desc:"Máscara com aloe vera, pantenol ou água de coco. Aplique com touca térmica por 20–30 min. Essencial 1x/semana." },
+      { n:"3", title:"Selagem com óleo nas pontas", desc:"2–3 gotas de óleo de argan nas pontas úmidas antes de secar. Sela a hidratação dentro do fio." },
+      { n:"4", title:"Proteção térmica obrigatória", desc:"Nunca use secador ou chapinha sem protetor térmico. Aplique sempre antes de qualquer fonte de calor." },
+    ],
+    products: [
+      { name:"Shampoo low-poo hidratante", uso:"Raiz e comprimento" },
+      { name:"Máscara de hidratação intensa", uso:"1x por semana" },
+      { name:"Óleo de argan ou pracaxi", uso:"Pontas — pós lavagem" },
+      { name:"Protetor térmico em spray", uso:"Sempre antes do calor" },
+    ],
+    avoid: "Evite: shampoos com SLS/SLES diariamente, álcool etílico na fórmula, escovar o cabelo molhado com força e calor excessivo sem proteção. Esses hábitos aumentam a porosidade.",
+    schedule: genSchedule("liso_seco")
+  },
+  ondulado: {
+    name: "Cabelo ondulado",
+    tag: "Tipo 2 · Definição e controle de frizz",
+    desc: "Suas ondas naturais facilmente viram frizz ou perdem definição. O desafio é equilibrar leveza com definição — produto pesado demais estica as ondas, leve demais não define.",
+    chips: ["Ondas irregulares", "Frizz no topo", "Volume excessivo", "Definição inconsistente"],
+    protocol: [
+      { n:"1", title:"Lavagem ativando as ondas", desc:"Shampoo sem sulfato. Massageie inclinando a cabeça para frente — ativa as ondas naturais do fio." },
+      { n:"2", title:"Squish-to-condish", desc:"Condicionador cremoso pelo comprimento. Pente com os dedos de baixo para cima. Deixe um resíduo leve ao enxaguar — isso define mais." },
+      { n:"3", title:"Ativador de ondas no úmido", desc:"Aplique ativador de ondas com hold leve a médio no cabelo encharcado, de baixo para cima. Não toque depois." },
+      { n:"4", title:"Secar sem tocar", desc:"Difusor em temperatura média ou camiseta de algodão. Nunca toalha felpuda — causa frizz mecânico." },
+    ],
+    products: [
+      { name:"Co-wash ou low-poo", uso:"Raiz — 2x/semana" },
+      { name:"Condicionador cremoso", uso:"Comprimento — sempre" },
+      { name:"Ativador de ondas leve", uso:"No úmido — cada lavagem" },
+      { name:"Gel de fixação leve", uso:"Para dias úmidos" },
+    ],
+    avoid: "Evite: shampoo com sulfato, toalha felpuda, pente de dente fino no seco, escovar as ondas e silicone insolúvel sem limpeza periódica.",
+    schedule: genSchedule("ondulado")
+  },
+  cacheado: {
+    name: "Cabelo cacheado ressecado",
+    tag: "Tipo 3 · Hidratação e retenção de umidade",
+    desc: "Seus cachos têm porosidade alta — a cutícula está aberta e deixa a umidade escapar rápido. Ressecamento constante, frizz e cachos sem definição mesmo com produto são os principais sintomas.",
+    chips: ["Porosidade alta", "Ressecamento intenso", "Frizz", "Cachos abertos"],
+    protocol: [
+      { n:"1", title:"Limpeza suave", desc:"Co-wash ou shampoo sem sulfato. Máximo 1x/semana com shampoo — cachos ressecados perdem umidade com shampoos agressivos." },
+      { n:"2", title:"Hidratação profunda 2x/semana", desc:"Máscara com aloe vera, água de coco ou pantenol. Touca por 30 min. Essa é a etapa mais importante do seu protocolo." },
+      { n:"3", title:"Selagem obrigatória", desc:"Após hidratar, aplique óleo (coco, abacate, rícino) nas pontas para selar a umidade dentro do fio. Nunca pule essa etapa." },
+      { n:"4", title:"Rake and shake para definir", desc:"Creme de pentear + gel médio no cabelo encharcado. Passe o produto de cima para baixo e balance o cacho para definir." },
+    ],
+    products: [
+      { name:"Máscara de hidratação intensa", uso:"2x por semana — obrigatório" },
+      { name:"Óleo de coco ou abacate", uso:"Selagem pós hidratação" },
+      { name:"Creme de pentear", uso:"No úmido — cada lavagem" },
+      { name:"Gel de fixação média", uso:"Sobre o creme, no úmido" },
+    ],
+    avoid: "Evite: shampoos com sulfato, álcool etílico (etanol, isopropanol), proteínas em excesso sem hidratação e calor direto sem protetor.",
+    schedule: genSchedule("cacheado")
+  },
+  crespo: {
+    name: "Cabelo crespo",
+    tag: "Tipo 4 · Nutrição, retenção e proteção",
+    desc: "O fio crespo é naturalmente o mais seco de todos — o sebo do couro tem dificuldade de percorrer o fio espiralado. A prioridade é nutrição profunda, retenção de umidade e proteção contra quebra.",
+    chips: ["Ressecamento severo", "Quebra frequente", "Encolhimento", "Baixo brilho"],
+    protocol: [
+      { n:"1", title:"Co-wash semanal", desc:"Lave com condicionador durante a semana. Use shampoo sem sulfato apenas 1x/semana para limpeza mais profunda." },
+      { n:"2", title:"Técnica LOC", desc:"Liquid (água ou leave-in) → Oil (óleo de coco, oliva ou buriti) → Cream (creme de finalização). Aplique nessa ordem no cabelo úmido." },
+      { n:"3", title:"Máscara nutritiva com manteiga", desc:"Manteiga de karité, murumuru ou cupuaçu, 1x/semana. Deixe agir 30–40 min com touca e calor." },
+      { n:"4", title:"Proteção noturna com cetim", desc:"Durma com touca de cetim ou travesseiro de cetim. Evita fricção que causa quebra e preserva a definição." },
+    ],
+    products: [
+      { name:"Co-wash cremoso", uso:"Higienização suave" },
+      { name:"Manteiga de karité ou murumuru", uso:"LOC — cada lavagem" },
+      { name:"Óleo de buriti ou babaçu", uso:"Selagem — no úmido" },
+      { name:"Touca de cetim", uso:"Proteção noturna — obrigatória" },
+    ],
+    avoid: "Evite: pente de dente fino em cabelo seco, shampoo com sulfato frequente, manipulação excessiva no seco e elásticos de metal ou borracha.",
+    schedule: genSchedule("crespo")
+  },
+  normal: {
+    name: "Cabelo equilibrado",
+    tag: "Manutenção e prevenção",
+    desc: "Seu cabelo está em bom estado! O foco agora é manter o equilíbrio e criar uma rotina de manutenção preventiva para preservar a saúde dos fios.",
+    chips: ["Equilibrado", "Saudável", "Manutenção preventiva"],
+    protocol: [
+      { n:"1", title:"Limpeza regular", desc:"Shampoo compatível com seu tipo de fio, 2–3x por semana. Não lave em excesso para não desregular o couro." },
+      { n:"2", title:"Hidratação semanal", desc:"Máscara de hidratação 1x/semana para manter o brilho e a maciez naturais do fio." },
+      { n:"3", title:"Proteção antes do calor", desc:"Protetor térmico sempre que usar secador ou chapinha — mesmo com cabelo saudável, o calor danifica a cutícula." },
+      { n:"4", title:"Cronograma preventivo", desc:"Alterne entre hidratação e nutrição a cada semana para manter todos os aspectos do cabelo em equilíbrio." },
+    ],
+    products: [
+      { name:"Shampoo adequado ao tipo", uso:"2–3x por semana" },
+      { name:"Condicionador cremoso", uso:"A cada lavagem" },
+      { name:"Máscara de manutenção", uso:"1x por semana" },
+      { name:"Protetor térmico", uso:"Sempre com calor" },
+    ],
+    avoid: "Evite: excesso de produtos, lavagem diária com shampoo agressivo e descuido com o calor. Manutenção constante é o segredo para manter o equilíbrio.",
+    schedule: genSchedule("normal")
+  }
+};
+
+// ══════════════════════════════════════════════
+// CRONOGRAMAS
+// ══════════════════════════════════════════════
+function lisoOleoso_schedule() {
+  return [
+    { day:"Segunda", sub:"Lavagem completa + argila", bg:"#E6F1FB", tc:"#0C447C",
+      steps:[
+        {b:"1",t:"Pré-lavagem", d:"Argila branca no couro por 20 min antes de entrar no banho."},
+        {b:"2",t:"Shampoo duplo", d:"Duas aplicações na raiz. Enxágue completo entre elas."},
+        {b:"3",t:"Condicionador nas pontas", d:"Apenas nos últimos 10 cm. Água fria no enxágue final."},
+      ], tip:"Argila absorve o sebo acumulado do fim de semana." },
+    { day:"Terça", sub:"Dry day — sem lavar", bg:"#F1EFE8", tc:"#5F5E5A",
+      steps:[
+        {b:"M",t:"Dry shampoo na raiz", d:"Se necessário, aplique onde estiver mais oleoso."},
+        {b:"N",t:"Escovação suave", d:"50 passadas com escova de cerdas naturais."},
+      ], tip:"Menos lavagens regulam o couro ao longo do tempo." },
+    { day:"Quarta", sub:"Lavagem leve + hidratação pontas", bg:"#FAEEDA", tc:"#854F0B",
+      steps:[
+        {b:"1",t:"Low-poo na raiz", d:"Shampoo sem sulfato. Apenas na raiz."},
+        {b:"2",t:"Condicionador leve", d:"Pontas e comprimento. 3 min, enxágue com água fria."},
+        {b:"3",t:"Óleo nas pontas", d:"2–3 gotas de argan nas pontas úmidas."},
+      ], tip:"Refrescar sem sobrecarregar o couro." },
+    { day:"Quinta", sub:"Dry day", bg:"#F1EFE8", tc:"#5F5E5A",
+      steps:[
+        {b:"M",t:"Dry shampoo pontual", d:"Só onde precisar. Não por todo o couro."},
+        {b:"E",t:"Penteado protetor", d:"Rabo de cavalo baixo ou coque para disfarçar raiz."},
+      ], tip:"Volume na raiz é aliado do cabelo oleoso." },
+    { day:"Sexta", sub:"Esfoliação + tratamento completo", bg:"#E1F5EE", tc:"#085041",
+      steps:[
+        {b:"1",t:"Esfoliação do couro", d:"Esfoliante capilar ou açúcar mascavo + shampoo. 3 min de massagem."},
+        {b:"2",t:"Shampoo duplo", d:"Limpeza profunda. Duas aplicações completas."},
+        {b:"3",t:"Argila no couro + máscara nas pontas", d:"Simultaneamente. 10–15 min com touca."},
+        {b:"4",t:"Água fria", d:"Enxágue final frio por 30 seg — fecha cutícula e controla oleosidade."},
+      ], tip:"Chegue ao fim de semana com o cabelo no ponto." },
+    { day:"Sábado", sub:"Descanso total", bg:"#F1EFE8", tc:"#5F5E5A",
+      steps:[
+        {b:"D",t:"Aproveite o cabelo limpo", d:"Dry shampoo pontual se necessário."},
+        {b:"N",t:"Trança antes de dormir", d:"Trança folgada — não estimula oleosidade."},
+      ], tip:"Troque a fronha 2x por semana." },
+    { day:"Domingo", sub:"Avalie e prepare a semana", bg:"#F1EFE8", tc:"#5F5E5A",
+      steps:[
+        {b:"O",t:"Avalie a necessidade", d:"Se oleoso, low-poo leve. Se ok, mantenha seco."},
+        {b:"P",t:"Prepare a semana", d:"Separe produtos e planeje os penteados dos dry days."},
+      ], tip:"Com o tempo, você chegará ao domingo sem precisar lavar." },
+  ];
+}
+
+function genSchedule(type) {
+  const base = [
+    { day:"Segunda", sub:"Lavagem completa", bg:"#E6F1FB", tc:"#0C447C",
+      steps:[{b:"1",t:"Shampoo",d:"Limpeza completa do couro."},{b:"2",t:"Condicionador",d:"Hidratação do comprimento."},{b:"3",t:"Tratamento",d:"Máscara por 15 min com touca."}], tip:"Inicie a semana com o cabelo limpo e tratado." },
+    { day:"Terça", sub:"Dia de descanso", bg:"#F1EFE8", tc:"#5F5E5A",
+      steps:[{b:"D",t:"Sem lavar",d:"Preserve a hidratação do dia anterior."}], tip:"Deixe o tratamento agir no fio." },
+    { day:"Quarta", sub:"Lavagem leve", bg:"#FAEEDA", tc:"#854F0B",
+      steps:[{b:"1",t:"Co-wash ou low-poo",d:"Higienização suave."},{b:"2",t:"Leave-in",d:"Finalize com produto leve."}], tip:"Meio de semana: refrescar sem tratar intensamente." },
+    { day:"Quinta", sub:"Dia de descanso", bg:"#F1EFE8", tc:"#5F5E5A",
+      steps:[{b:"D",t:"Sem lavar",d:"Mantenha o estilo do dia anterior."}], tip:"Penteados protetores são ótimos neste dia." },
+    { day:"Sexta", sub:"Tratamento intensivo", bg:"#E1F5EE", tc:"#085041",
+      steps:[{b:"1",t:"Shampoo completo",d:"Limpeza profunda."},{b:"2",t:"Máscara intensiva",d:"30 min com touca — o tratamento mais completo da semana."},{b:"3",t:"Finalização",d:"Produtos de definição e brilho."}], tip:"Chegue ao fim de semana com o cabelo no melhor estado." },
+    { day:"Sábado", sub:"Descanso e estilo", bg:"#F1EFE8", tc:"#5F5E5A",
+      steps:[{b:"D",t:"Aproveite",d:"Cabelo tratado — apenas finalize se necessário."}], tip:"Dia de exibir o resultado do cuidado da semana." },
+    { day:"Domingo", sub:"Preparação semanal", bg:"#F1EFE8", tc:"#5F5E5A",
+      steps:[{b:"P",t:"Planeje",d:"Avalie o estado do cabelo e prepare os produtos da semana."},{b:"N",t:"Proteção noturna",d:"Tranças ou touca para dormir."}], tip:"Preparar a semana garante consistência na rotina." },
+  ];
+  return base;
+}
+
+// ══════════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════════
+function switchTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (i===0 && tab==='login') || (i===1 && tab==='register')));
+  document.getElementById('form-login').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('form-register').style.display = tab === 'register' ? 'block' : 'none';
+  hideAuthError();
+}
+
+function showAuthError(msg) {
+  const el = document.getElementById('auth-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+function hideAuthError() { document.getElementById('auth-error').style.display = 'none'; }
+
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  if (!email || !pass) { showAuthError('Preencha e-mail e senha.'); return; }
+  showLoading(true);
+  try {
+    await auth.signInWithEmailAndPassword(email, pass);
+  } catch(e) {
+    showLoading(false);
+    const msgs = { 'auth/user-not-found':'Conta não encontrada.', 'auth/wrong-password':'Senha incorreta.', 'auth/invalid-email':'E-mail inválido.' };
+    showAuthError(msgs[e.code] || 'Erro ao entrar. Tente novamente.');
+  }
+}
+
+async function doRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  if (!name || !email || !pass) { showAuthError('Preencha todos os campos.'); return; }
+  if (pass.length < 6) { showAuthError('Senha deve ter pelo menos 6 caracteres.'); return; }
+  showLoading(true);
+  try {
+    const cred = await auth.createUserWithEmailAndPassword(email, pass);
+    await cred.user.updateProfile({ displayName: name });
+    // onUserCreate trigger will create the Firestore profile automatically
+  } catch(e) {
+    showLoading(false);
+    const msgs = { 'auth/email-already-in-use':'Este e-mail já está cadastrado.', 'auth/invalid-email':'E-mail inválido.' };
+    showAuthError(msgs[e.code] || 'Erro ao criar conta.');
+  }
+}
+
+async function doLoginGoogle() {
+  const provider = new firebase.auth.GoogleAuthProvider();
+  showLoading(true);
+  try {
+    await auth.signInWithPopup(provider);
+    // onUserCreate handles first-time profile creation
+    // Update lastLogin for returning users
+    await db.collection('users').doc(auth.currentUser.uid).update({
+      lastLogin: firebase.firestore.FieldValue.serverTimestamp(),
+    }).catch(() => {});
+  } catch(e) {
+    showLoading(false);
+    showAuthError('Erro ao entrar com Google.');
+  }
+}
+
+async function doLogout() {
+  await auth.signOut();
+}
+
+// ══════════════════════════════════════════════
+// AUTH STATE
+// ══════════════════════════════════════════════
+auth.onAuthStateChanged(async user => {
+  showLoading(true);
+  if (user) {
+    currentUser = user;
+    // Update lastLogin
+    await db.collection('users').doc(user.uid).update({
+      lastLogin: firebase.firestore.FieldValue.serverTimestamp(),
+    }).catch(() => {});
+    await loadUserData();
+    renderHome();
+    showScreen('home');
+  } else {
+    currentUser = null;
+    userData = null;
+    showScreen('auth');
+  }
+  showLoading(false);
+});
+
+async function loadUserData() {
+  const doc = await db.collection('users').doc(currentUser.uid).get();
+  if (doc.exists) {
+    userData = doc.data();
+  } else {
+    userData = { plan: null, credits: 0 };
+  }
+  const snap = await db.collection('diagnostics')
+    .where('uid', '==', currentUser.uid)
+    .orderBy('createdAt', 'desc')
+    .limit(10)
+    .get();
+  userHistory = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+}
+
+// ══════════════════════════════════════════════
+// HOME — plan-aware display
+// ══════════════════════════════════════════════
+function formatDate(ts) {
+  if (!ts) return '';
+  return new Date(ts.seconds * 1000).toLocaleDateString('pt-BR');
+}
+
+function getPlanStatus() {
+  if (!userData) return { type: 'none' };
+  const plan = userData.plan;
+  const now = Date.now();
+
+  if (plan === 'admin') return { type: 'admin' };
+
+  if (plan === 'b2c') {
+    return { type: 'b2c', credits: userData.credits || 0 };
+  }
+
+  if (plan === 'loja' || plan === 'salao') {
+    const activeUntil = userData.planActiveUntil;
+    const graceUntil = userData.gracePeriodUntil;
+    const activeMs = activeUntil ? activeUntil.seconds * 1000 : 0;
+    const graceMs = graceUntil ? graceUntil.seconds * 1000 : 0;
+
+    if (activeMs > now) {
+      return { type: 'subscription_active', plan, activeUntil: formatDate(activeUntil) };
+    }
+    if (graceMs > now) {
+      return { type: 'subscription_grace', plan, graceUntil: formatDate(graceUntil) };
+    }
+    return { type: 'subscription_expired' };
+  }
+
+  return { type: 'none' };
+}
+
+function renderHome() {
+  const status = getPlanStatus();
+  const cb = document.getElementById('credits-block');
+  const navBadge = document.getElementById('nav-credits');
+
+  switch (status.type) {
+    case 'admin':
+      navBadge.textContent = 'Admin';
+      cb.innerHTML = `
+        <div class="credits-info">
+          <div class="credits-num" style="font-size:32px;">Admin</div>
+          <div>
+            <div class="credits-label">Acesso administrativo</div>
+            <div class="credits-sub">Diagnósticos ilimitados e acesso total.</div>
+          </div>
+        </div>
+        <button class="btn btn-sage" style="max-width:320px; margin: 0 auto;" onclick="startQuiz()">Iniciar diagnóstico</button>
+      `;
+      break;
+
+    case 'b2c':
+      navBadge.textContent = `${status.credits} crédito${status.credits !== 1 ? 's' : ''}`;
+      if (status.credits > 0) {
+        cb.innerHTML = `
+          <div class="credits-info">
+            <div class="credits-num">${status.credits}</div>
+            <div>
+              <div class="credits-label">crédito${status.credits !== 1 ? 's' : ''} disponíve${status.credits !== 1 ? 'is' : 'l'}</div>
+              <div class="credits-sub">Cada diagnóstico completo consome 1 crédito.</div>
+            </div>
+          </div>
+          <button class="btn btn-sage" style="max-width:320px; margin: 0 auto;" onclick="startQuiz()">Iniciar diagnóstico</button>
+        `;
+      } else {
+        cb.innerHTML = buildBuyBlock();
+      }
+      break;
+
+    case 'subscription_active':
+      navBadge.textContent = `Plano ativo até ${status.activeUntil}`;
+      cb.innerHTML = `
+        <div class="credits-info">
+          <div class="credits-num" style="font-size:28px; color:var(--sage);">Ativo</div>
+          <div>
+            <div class="credits-label">Plano ativo até ${status.activeUntil}</div>
+            <div class="credits-sub">Diagnósticos ilimitados enquanto o plano estiver ativo.</div>
+          </div>
+        </div>
+        <button class="btn btn-sage" style="max-width:320px; margin: 0 auto;" onclick="startQuiz()">Iniciar diagnóstico</button>
+      `;
+      break;
+
+    case 'subscription_grace':
+      navBadge.textContent = `Período de carência até ${status.graceUntil}`;
+      cb.innerHTML = `
+        <div class="credits-info" style="border-color:var(--gold);">
+          <div class="credits-num" style="font-size:28px; color:var(--gold);">Carência</div>
+          <div>
+            <div class="credits-label">Período de carência até ${status.graceUntil}</div>
+            <div class="credits-sub">Renove seu plano para manter o acesso após essa data.</div>
+          </div>
+        </div>
+        <button class="btn btn-sage" style="max-width:320px; margin: 0 auto;" onclick="startQuiz()">Iniciar diagnóstico</button>
+      `;
+      break;
+
+    case 'subscription_expired':
+      navBadge.textContent = 'Acesso vencido';
+      cb.innerHTML = `
+        <div class="no-credits">
+          <h3>Acesso vencido</h3>
+          <p>Renove seu plano para continuar realizando diagnósticos ilimitados.</p>
+          <button class="btn btn-sage" onclick="openLink('${HOTMART_LINK}')">Renovar plano</button>
+        </div>
+      `;
+      break;
+
+    default:
+      navBadge.textContent = '— créditos';
+      cb.innerHTML = buildBuyBlock();
+  }
+
+  const hl = document.getElementById('history-list');
+  const he = document.getElementById('history-empty');
+  if (userHistory.length === 0) {
+    he.style.display = 'block';
+    hl.innerHTML = '';
+  } else {
+    he.style.display = 'none';
+    hl.innerHTML = userHistory.map(h => {
+      const date = h.createdAt ? new Date(h.createdAt.seconds * 1000).toLocaleDateString('pt-BR') : '';
+      const p = profiles[h.profileKey] || {};
+      return `
+        <div class="history-item" style="cursor:pointer" onclick="viewHistory('${h.id}')">
+          <div>
+            <div class="history-type">${p.name || h.profileKey}</div>
+            <div class="history-date">${date}</div>
+          </div>
+          <span class="history-badge">Ver resultado</span>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function buildBuyBlock() {
+  return `
+    <div class="no-credits">
+      <h3>Adquira seus diagnósticos</h3>
+      <p>3 diagnósticos completos com protocolo personalizado, produtos indicados e cronograma semanal.</p>
+      <div class="price-highlight">R$ 67</div>
+      <p style="font-size:12px; margin-top:4px; margin-bottom:20px;">3 diagnósticos · acesso vitalício</p>
+      <button class="btn btn-sage" onclick="openLink('${HOTMART_LINK}')">Comprar diagnósticos</button>
+    </div>
+  `;
+}
+
+async function viewHistory(id) {
+  const doc = await db.collection('diagnostics').doc(id).get();
+  if (doc.exists) {
+    const data = doc.data();
+    renderResult(data.profileKey, false);
+    showScreen('result');
+  }
+}
+
+// ══════════════════════════════════════════════
+// QUIZ
+// ══════════════════════════════════════════════
+function canStartQuiz() {
+  const status = getPlanStatus();
+  return ['admin', 'b2c', 'subscription_active', 'subscription_grace'].includes(status.type) &&
+    (status.type !== 'b2c' || status.credits > 0);
+}
+
+function startQuiz() {
+  if (!canStartQuiz()) { showToast('Sem acesso disponível.'); return; }
+  quizAnswers = {};
+  quizStep = 0;
+  renderQuestion();
+  showScreen('quiz');
+}
+
+function renderQuestion() {
+  const q = questions[quizStep];
+  const pct = ((quizStep) / questions.length * 100).toFixed(0);
+  document.getElementById('quiz-bar').style.width = pct + '%';
+  document.getElementById('quiz-label').textContent = `Pergunta ${quizStep + 1} de ${questions.length}`;
+  document.getElementById('quiz-question').textContent = q.q;
+
+  const status = getPlanStatus();
+  const badgeText = status.type === 'b2c'
+    ? `${status.credits} crédito${status.credits !== 1 ? 's' : ''}`
+    : status.type === 'subscription_active' ? `Ativo até ${status.activeUntil}`
+    : status.type === 'subscription_grace' ? `Carência até ${status.graceUntil}`
+    : '';
+  document.getElementById('quiz-credits-badge').textContent = badgeText;
+
+  const opts = document.getElementById('quiz-options');
+  opts.innerHTML = q.opts.map((o, i) => `
+    <div class="quiz-opt ${quizAnswers[quizStep] === o.val ? 'selected' : ''}" onclick="selectOpt(${i}, '${o.val}')">
+      <div class="opt-radio ${quizAnswers[quizStep] === o.val ? 'selected' : ''}"></div>
+      ${o.label}
+    </div>
+  `).join('');
+
+  document.getElementById('btn-next').disabled = quizAnswers[quizStep] === undefined;
+  document.getElementById('btn-next').textContent = quizStep === questions.length - 1 ? 'Ver resultado' : 'Próxima';
+  document.getElementById('btn-back').style.display = quizStep === 0 ? 'none' : 'inline-flex';
+}
+
+function selectOpt(idx, val) {
+  quizAnswers[quizStep] = val;
+  document.querySelectorAll('.quiz-opt').forEach((el, i) => {
+    el.classList.toggle('selected', i === idx);
+    el.querySelector('.opt-radio').classList.toggle('selected', i === idx);
+  });
+  document.getElementById('btn-next').disabled = false;
+}
+
+function quizBack() {
+  if (quizStep > 0) { quizStep--; renderQuestion(); }
+}
+
+async function quizNext() {
+  if (quizAnswers[quizStep] === undefined) return;
+  if (quizStep < questions.length - 1) {
+    quizStep++;
+    renderQuestion();
+  } else {
+    await finishQuiz();
+  }
+}
+
+// ══════════════════════════════════════════════
+// FINISH QUIZ — calls backend callable
+// ══════════════════════════════════════════════
+async function finishQuiz() {
+  showLoading(true);
+  try {
+    // Map step-indexed answers to named keys
+    const answers = {
+      tipo:         quizAnswers[0],
+      comportamento: quizAnswers[1],
+      queixa:       [quizAnswers[2]],  // backend expects array
+      freq:         quizAnswers[3],
+      rotina:       quizAnswers[4],
+    };
+
+    const submitDiagnostic = functionsClient.httpsCallable('submitDiagnostic');
+    const result = await submitDiagnostic({ answers });
+    const { profileKey } = result.data;
+
+    await loadUserData();
+    renderResult(profileKey, true);
+    showScreen('result');
+  } catch(e) {
+    const code = e.code || '';
+    const msgs = {
+      'functions/unauthenticated': 'Você precisa estar logado.',
+      'functions/failed-precondition': 'Créditos insuficientes.',
+      'functions/permission-denied': 'Seu plano não permite realizar diagnósticos no momento.',
+      'functions/invalid-argument': 'Respostas inválidas. Tente novamente.',
+    };
+    showToast(msgs[code] || 'Erro ao salvar diagnóstico. Tente novamente.');
+  }
+  showLoading(false);
+}
+
+// ══════════════════════════════════════════════
+// RESULTADO
+// ══════════════════════════════════════════════
+function renderResult(profileKey, isNew) {
+  const p = profiles[profileKey] || profiles['normal'];
+  const status = getPlanStatus();
+
+  const badgeText = status.type === 'b2c'
+    ? `${status.credits} crédito${status.credits !== 1 ? 's' : ''}`
+    : status.type === 'subscription_active' ? `Ativo até ${status.activeUntil}`
+    : '';
+  document.getElementById('result-credits-badge').textContent = badgeText;
+
+  const schedHtml = (p.schedule || []).map((d, i) => `
+    <div class="sched-day">
+      <div class="sched-header" onclick="toggleDay(${i})">
+        <div class="sched-circle" style="background:${d.bg}; color:${d.tc};">${d.day.substring(0,3)}</div>
+        <div class="sched-info">
+          <div class="sched-name">${d.day}</div>
+          <div class="sched-sub">${d.sub}</div>
+        </div>
+        <div class="sched-chev" id="sched-chev-${i}">&#8964;</div>
+      </div>
+      <div class="sched-body" id="sched-body-${i}">
+        ${d.steps.map(s => `
+          <div class="sched-step">
+            <div class="sched-badge" style="background:${d.bg}; color:${d.tc};">${s.b}</div>
+            <div><strong>${s.t}</strong><br><span style="color:var(--muted)">${s.d}</span></div>
+          </div>
+        `).join('')}
+        <div class="sched-tip">${d.tip}</div>
+      </div>
+    </div>
+  `).join('');
+
+  const ctaContent = status.type === 'b2c' && status.credits > 0
+    ? { title: `Você tem ${status.credits} crédito${status.credits !== 1 ? 's' : ''} restante${status.credits !== 1 ? 's' : ''}`,
+        sub: 'Use para diagnosticar outra pessoa ou refazer após mudanças no cabelo.',
+        btn: `<button class="btn-cta" onclick="startQuiz()">Novo diagnóstico</button>` }
+    : status.type === 'subscription_active' || status.type === 'subscription_grace'
+    ? { title: 'Diagnóstico ilimitado', sub: 'Realize quantos diagnósticos quiser durante o plano ativo.',
+        btn: `<button class="btn-cta" onclick="startQuiz()">Novo diagnóstico</button>` }
+    : { title: 'Gostou do diagnóstico?', sub: 'Adquira mais 3 diagnósticos e compartilhe com quem você ama.',
+        btn: `<button class="btn-cta" onclick="openLink('${HOTMART_LINK}')">Comprar mais diagnósticos — R$67</button>` };
+
+  document.getElementById('result-content').innerHTML = `
+    <div class="result-header">
+      <div class="result-tag">${p.tag}</div>
+      <h2 class="result-title">${p.name}</h2>
+      <p class="result-desc">${p.desc}</p>
+      <div class="result-chips">${(p.chips||[]).map(c=>`<span class="chip">${c}</span>`).join('')}</div>
+    </div>
+
+    <div class="result-section">
+      <div class="result-section-title">Protocolo completo de cuidados</div>
+      ${(p.protocol||[]).map(s=>`
+        <div class="protocol-step">
+          <div class="p-num">${s.n}</div>
+          <div><div class="p-title">${s.title}</div><div class="p-desc">${s.desc}</div></div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="result-section">
+      <div class="result-section-title">Produtos indicados</div>
+      <div class="products-grid">
+        ${(p.products||[]).map(pr=>`
+          <div class="product-row">
+            <div><div class="product-name">${pr.name}</div><div class="product-uso">${pr.uso}</div></div>
+            <span class="product-badge">Indicado</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="result-section">
+      <div class="result-section-title">O que evitar</div>
+      <div class="avoid-box">${p.avoid}</div>
+    </div>
+
+    <div class="result-section">
+      <div class="result-section-title">Cronograma semanal personalizado</div>
+      ${schedHtml}
+    </div>
+
+    <div class="result-cta">
+      <h3>${ctaContent.title}</h3>
+      <p>${ctaContent.sub}</p>
+      ${ctaContent.btn}
+    </div>
+  `;
+}
+
+function toggleDay(i) {
+  const body = document.getElementById('sched-body-'+i);
+  const chev = document.getElementById('sched-chev-'+i);
+  const open = body.classList.contains('open');
+  body.classList.toggle('open', !open);
+  chev.classList.toggle('open', !open);
+}
+
+// ══════════════════════════════════════════════
+// UTILITÁRIOS
+// ══════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function showLoading(v) {
+  document.getElementById('loading').style.display = v ? 'flex' : 'none';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function openLink(url) {
+  window.open(url, '_blank');
+}
+</script>
+</body>
+</html>

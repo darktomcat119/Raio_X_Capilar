@@ -1,0 +1,23 @@
+# Firebase local config (contains Hottok and other secrets)
+.runtimeconfig.json
+.firebaserc.local
+
+# Functions build output
+functions/lib/
+
+# Node modules
+functions/node_modules/
+
+# Environment files
+.env
+.env.*
+*.env
+
+# Firebase debug logs
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# OS
+.DS_Store
+Thumbs.db
